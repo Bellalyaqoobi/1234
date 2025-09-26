@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آکادمی نخبگان ستاری | کاپیسا افغانستان</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazir@5.0.1/index.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js"></script>
+</head>
+<body>
+    
+    <!-- دکمه ورود به بخش مدیریت -->
+    <button class="admin-login-btn" id="adminLoginBtn">
+        <i class="fas fa-user-shield"></i>
+    </button>
+
+    <!-- مودال ورود ادمین -->
+    <div class="admin-modal" id="adminLoginModal">
+        <div class="admin-modal-content">
+            <h3 class="admin-modal-title">ورود به بخش مدیریت</h3>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label for="adminEmail">ایمیل</label>
+                    <input type="email" id="adminEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">رمز عبور</label>
+                    <input type="password" id="adminPassword" required>
+                </div>
+                <button type="submit" class="submit-btn">ورود به سیستم</button>
+            </form>
+            <div id="adminLoginMessage" style="color: #e74c3c; text-align: center; margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <!-- داشبورد مدیریت -->
+    <div class="admin-dashboard" id="adminDashboard">
+        <div class="admin-header">
+            <h1>داشبورد مدیریت آکادمی نخبگان ستاری</h1>
+            <button class="admin-logout" id="adminLogout">خروج از سیستم</button>
+        </div>
+        
+        <div class="admin-nav">
+            <ul>
+                <li><a href="#dashboard" class="admin-nav-link active" data-section="dashboard">داشبورد</a></li>
+                <li><a href="#courses" class="admin-nav-link" data-section="courses">مدیریت دوره ها</a></li>
+                <li><a href="#students" class="admin-nav-link" data-section="students">مدیریت دانشجویان</a></li>
+                <li><a href="#admins" class="admin-nav-link" data-section="admins">مدیریت ادمینها</a></li>
+                <li><a href="#settings" class="admin-nav-link" data-section="settings">تنظیمات</a></li>
+            </ul>
+        </div>
+        
+        <div class="admin-content">
+            <!-- بخش داشبورد -->
+            <div class="admin-section active" id="dashboard-section">
+                <h2>داشبورد مدیریت</h2>
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <div class="stat-label">تعداد دوره ها</div>
+                        <div class="stat-number" id="totalCourses">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">تعداد دانشجویان</div>
+                        <div class="stat-number" id="totalStudents">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">دوره های فعال</div>
+                        <div class="stat-number" id="activeCourses">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">ثبت نام های امروز</div>
+                        <div class="stat-number" id="todayRegistrations">0</div>
+                    </div>
+                </div>
+                
+                <div class="admin-card">
+                    <h3>آخرین ثبت نام ها</h3>
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>نام دانشجو</th>
+                                    <th>دوره</th>
+                                    <th>تاریخ ثبت نام</th>
+                                    <th>وضعیت</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentRegistrations">
+                                <!-- دادهها از طریق جاوااسکریپت پر میشوند -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- بخش مدیریت دورهها -->
+            <div class="admin-section" id="courses-section">
+                <h2>مدیریت دوره ها</h2>
+                <button class="btn-add" id="addCourseBtn">افزودن دوره جدید</button>
+                
+                <div class="admin-card">
+                    <h3>لیست دوره ها</h3>
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>نام دوره</th>
+                                    <th>مدت زمان</th>
+                                    <th>ظرفیت</th>
+                                    <th>ثبت نام شده</th>
+                                    <th>وضعیت</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coursesList">
+                                <!-- دادهها از طریق جاوااسکریپت پر میشوند -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="admin-form" id="courseForm" style="display: none;">
+                    <h3 id="courseFormTitle">افزودن دوره جدید</h3>
+                    <form id="courseEditForm">
+                        <input type="hidden" id="editCourseId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="courseName">نام دوره</label>
+                                <input type="text" id="courseName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="courseDuration">مدت زمان (ماه)</label>
+                                <input type="number" id="courseDuration" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="courseCapacity">ظرفیت</label>
+                                <input type="number" id="courseCapacity" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="courseStatus">وضعیت</label>
+                                <select id="courseStatus">
+                                    <option value="active">فعال</option>
+                                    <option value="inactive">غیرفعال</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="courseDescription">توضیحات</label>
+                            <textarea id="courseDescription" rows="3"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-edit">ذخیره</button>
+                            <button type="button" class="btn-delete" id="cancelCourseEdit">لغو</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- بخش مدیریت دانشجویان -->
+            <div class="admin-section" id="students-section">
+                <h2>مدیریت دانشجویان</h2>
+                
+                <div class="admin-card">
+                    <h3>لیست دانشجویان</h3>
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>نام دانشجو</th>
+                                    <th>ایمیل</th>
+                                    <th>دوره های ثبت نام شده</th>
+                                    <th>تاریخ عضویت</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsList">
+                                <!-- دادهها از طریق جاوااسکریپت پر میشوند -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- بخش مدیریت ادمینها -->
+            <div class="admin-section" id="admins-section">
+                <h2>مدیریت ادمینها</h2>
+                <button class="btn-add" id="addAdminBtn">افزودن ادمین جدید</button>
+                
+                <div class="admin-card">
+                    <h3>لیست ادمینها</h3>
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>نام</th>
+                                    <th>ایمیل</th>
+                                    <th>سطح دسترسی</th>
+                                    <th>تاریخ ایجاد</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminsList">
+                                <!-- دادهها از طریق جاوااسکریپت پر میشوند -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="admin-form" id="adminForm" style="display: none;">
+                    <h3 id="adminFormTitle">افزودن ادمین جدید</h3>
+                    <form id="adminEditForm">
+                        <input type="hidden" id="editAdminId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="adminName">نام کامل</label>
+                                <input type="text" id="adminName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminEmail">ایمیل</label>
+                                <input type="email" id="adminEmail" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="adminPassword">رمز عبور</label>
+                                <input type="password" id="adminPassword" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminRole">سطح دسترسی</label>
+                                <select id="adminRole">
+                                    <option value="super">سوپر ادمین</option>
+                                    <option value="admin">ادمین</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-edit">ذخیره</button>
+                            <button type="button" class="btn-delete" id="cancelAdminEdit">لغو</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- بخش تنظیمات -->
+            <div class="admin-section" id="settings-section">
+                <h2>تنظیمات سیستم</h2>
+                
+                <div class="admin-card">
+                    <h3>تنظیمات عمومی</h3>
+                    <form id="generalSettings">
+                        <div class="form-group">
+                            <label for="siteTitle">عنوان سایت</label>
+                            <input type="text" id="siteTitle" value="آکادمی نخبگان ستاری">
+                        </div>
+                        <div class="form-group">
+                            <label for="siteDescription">توضیحات سایت</label>
+                            <textarea id="siteDescription" rows="3">مرکز تخصصی آموزشهای حرفهای در کاپیسا افغانستان</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="contactPhone">شماره تماس</label>
+                            <input type="text" id="contactPhone" value="0792371380">
+                        </div>
+                        <div class="form-group">
+                            <label for="contactEmail">ایمیل تماس</label>
+                            <input type="email" id="contactEmail" value="info@setare-academy.af">
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-edit">ذخیره تنظیمات</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="admin-card">
+                    <h3>پشتیبانگیری و بازیابی</h3>
+                    <div class="form-actions">
+                        <button class="btn-edit" id="backupData">پشتیبانگیری از دادهها</button>
+                        <button class="btn-delete" id="restoreData">بازیابی دادهها</button>
+                    </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label for="backupFile">فایل پشتیبان</label>
+                        <input type="file" id="backupFile" accept=".json">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- بقیه کدهای HTML اصلی -->
+    <header id="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div>
+                <h1>آکادمی نخبگان ستاری</h1>
+                <span>کاپیسا، افغانستان</span>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#">خانه</a></li>
+                <li><a href="#courses">دوره ها</a></li>
+                <li><a href="#online-courses">ظرفیت آنلاین</a></li>
+                <li><a href="#instructors">اساتید</a></li>
+                <li><a href="#students">شاگردان ممتاز</a></li>
+                <li><a href="#registration">ثبت نام</a></li>
+                <li><a href="#dashboard">داشبورد</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="pattern-dots"></div>
+        <div class="hero-content">
+            <h2>پرورش استعدادهای درخشان در آکادمی نخبگان ستاری</h2>
+            <p>مرکز تخصصی آموزشهای حرفهای در کاپیسا افغانستان با بهرهگیری از اساتید مجرب و برجسته کشور</p>
+            <div class="location-badge">
+                <i class="fas fa-map-marker-alt"></i> کاپیسا، افغانستان
+            </div>
+            <div style="margin-top: 30px;">
+                <a href="#registration" class="btn">ثبت نام در دوره ها</a>
+                <a href="https://wa.me/93792371380" class="btn btn-whatsapp" style="margin-right: 15px;">
+                    <i class="fab fa-whatsapp"></i> ارتباط در واتساپ
+                </a>
+            </div>
+        </div>
+        
+        <div class="floating-elements">
+            <div class="floating-element" style="width: 60px; height: 60px; top: 20%; right: 20%;"></div>
+            <div class="floating-element" style="width: 80px; height: 80px; top: 50%; right: 60%;"></div>
+            <div class="floating-element" style="width: 40px; height: 40px; top: 70%; right: 30%;"></div>
+            <div class="floating-element" style="width: 70px; height: 70px; top: 30%; right: 70%;"></div>
+        </div>
+    </section>
+
+    <div class="wave-divider">
+        <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" class="shape-fill"></path>
+            <path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".5" class="shape-fill"></path>
+            <path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" class="shape-fill"></path>
+        </svg>
+    </div>
+
+    <section id="courses">
+        <div class="container">
+            <div class="section-title">
+                <h2>دوره های تخصصی</h2>
+                <p>برترین دوره های آموزشی با استانداردهای بینالمللی و اساتید مجرب</p>
+            </div>
+            
+            <div class="courses-grid">
+                <div class="course-card">
+                    <div class="course-icon">
+                        <i class="fas fa-microphone"></i>
+                    </div>
+                    <div class="course-content">
+                        <h3>خبرنگاری شش ماهه</h3>
+                        <p>دوره فشرده خبرنگاری حرفهای با تمرکز بر اصول روزنامهنگاری مدرن و گزارشنویسی</p>
+                        <span class="course-duration">۶ ماه</span>
+                        <a href="#registration" class="btn">ثبت نام</a>
+                    </div>
+                </div>
+                
+                <div class="course-card">
+                    <div class="course-icon">
+                        <i class="fas fa-comment-dots"></i>
+                    </div>
+                    <div class="course-content">
+                        <h3>فن بیان</h3>
+                        <p>آموزش تکنیکهای حرفهای سخنوری، کنترل صدا و اعتماد به نفس در صحبت کردن</p>
+                        <span class="course-duration">۳ ماه</span>
+                        <a href="#registration" class="btn">ثبت نام</a>
+                    </div>
+                </div>
+                
+                <div class="course-card">
+                    <div class="course-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="course-content">
+                        <h3>روانشناسی تاریک</h3>
+                        <p>آشنایی با جنبههای پیچیده روانشناسی و تاثیر آن بر روابط اجتماعی و فردی</p>
+                        <span class="course-duration">۴ ماه</span>
+                        <a href="#registration" class="btn">ثبت نام</a>
+                    </div>
+                </div>
+                
+                <div class="course-card">
+                    <div class="course-icon">
+                        <i class="fas fa-newspaper"></i>
+                    </div>
+                    <div class="course-content">
+                        <h3>ژورنالیسم حرفهای</h3>
+                        <p>آموزش اصول پیشرفته روزنامهنگاری، تحقیق و تولید محتوای حرفهای</p>
+                        <span class="course-duration">۵ ماه</span>
+                        <a href="#registration" class="btn">ثبت نام</a>
+                    </div>
+                </div>
+                
+                <div class="course-card">
+                    <div class="course-icon">
+                        <i class="fas fa-volume-up"></i>
+                    </div>
+                    <div class="course-content">
+                        <h3>صدا سازی</h3>
+                        <p>تمرینات تخصصی برای تقویت صدا، کنترل تنفس و بهبود کیفیت vocal</p>
+                        <span class="course-duration">۲ ماه</span>
+                        <a href="#registration" class="btn">ثبت نام</a>
+                    </div>
+                </div>
+                
+                <div class="course-card">
+                    <div class="course-icon">
+                        <i class="fas fa-theater-masks"></i>
+                    </div>
+                    <div class="course-content">
+                        <h3>دکلمه</h3>
+                        <p>آموزش هنر دکلمه و بیان شعر و نثر با تکنیکهای حرفهای</p>
+                        <span class="course-duration">۳ ماه</span>
+                        <a href="#registration" class="btn">ثبت نام</a>
+                    </div>
+                </div>
+                
+                <div class="course-card">
+                    <div class="course-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <div class="course-content">
+                        <h3>ارتباطات</h3>
+                        <p>تقویت مهارتهای ارتباطی و فراگیری اصول مذاکره و تعامل موثر</p>
+                        <span class="course-duration">۳ ماه</span>
+                        <a href="#registration" class="btn">ثبت نام</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- بخش جدید: ظرفیت درس آنلاین -->
+    <section id="online-courses" class="online-courses-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>ظرفیت درس آنلاین</h2>
+                <p>ثبت نام در دوره های آنلاین آکادمی و دسترسی به کلاسهای مجازی</p>
+            </div>
+            
+            <div class="courses-container">
+                <!-- درس اول -->
+                <div class="course-card-online">
+                    <div class="course-header">
+                        <h3 class="course-title">خبرنگاری حرفهای آنلاین</h3>
+                        <div class="course-capacity">
+                            <span class="capacity-text">ظرفیت باقیمانده:</span>
+                            <span class="capacity-value" id="capacity-1">20 نفر</span>
+                        </div>
+                    </div>
+                    <div class="course-content-online">
+                        <p class="course-description">دوره جامع خبرنگاری آنلاین با تمرکز بر اصول روزنامهنگاری مدرن، گزارشنویسی و مصاحبههای حرفهای</p>
+                        
+                        <button class="register-btn" onclick="openModal('خبرنگاری حرفهای آنلاین', 1)">
+                            ثبت نام در درس
+                        </button>
+                        
+                        <div class="online-class-link" id="class-link-1">
+                            <a href="#"><i class="fas fa-video"></i> ورود به کلاس آنلاین</a>
+                        </div>
+                        
+                        <div class="registered-students">
+                            <h4 class="students-title">شاگردان ثبت نام شده</h4>
+                            <div class="students-list" id="students-list-1">
+                                <!-- لیست دانشجویان از طریق جاوااسکریپت اضافه خواهد شد -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- درس دوم -->
+                <div class="course-card-online">
+                    <div class="course-header">
+                        <h3 class="course-title">فن بیان و گویندگی آنلاین</h3>
+                        <div class="course-capacity">
+                            <span class="capacity-text">ظرفیت باقیمانده:</span>
+                            <span class="capacity-value" id="capacity-2">15 نفر</span>
+                        </div>
+                    </div>
+                    <div class="course-content-online">
+                        <p class="course-description">آموزش تکنیکهای حرفهای سخنوری، کنترل صدا، اعتماد به نفس و هنر گویندگی در محیط آنلاین</p>
+                        
+                        <button class="register-btn" onclick="openModal('فن بیان و گویندگی آنلاین', 2)">
+                            ثبت نام در درس
+                        </button>
+                        
+                        <div class="online-class-link" id="class-link-2">
+                            <a href="#"><i class="fas fa-video"></i> ورود به کلاس آنلاین</a>
+                        </div>
+                        
+                        <div class="registered-students">
+                            <h4 class="students-title">شاگردان ثبت نام شده</h4>
+                            <div class="students-list" id="students-list-2">
+                                <!-- لیست دانشجویان از طریق جاوااسکریپت اضافه خواهد شد -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- درس سوم -->
+                <div class="course-card-online">
+                    <div class="course-header">
+                        <h3 class="course-title">روانشناسی ارتباطات آنلاین</h3>
+                        <div class="course-capacity">
+                            <span class="capacity-text">ظرفیت باقیمانده:</span>
+                            <span class="capacity-value" id="capacity-3">10 نفر</span>
+                        </div>
+                    </div>
+                    <div class="course-content-online">
+                        <p class="course-description">آشنایی با اصول روانشناسی ارتباطات و تاثیر آن بر روابط اجتماعی در فضای مجازی و آنلاین</p>
+                        
+                        <button class="register-btn" onclick="openModal('روانشناسی ارتباطات آنلاین', 3)">
+                            ثبت نام در درس
+                        </button>
+                        
+                        <div class="online-class-link" id="class-link-3">
+                            <a href="#"><i class="fas fa-video"></i> ورود به کلاس آنلاین</a>
+                        </div>
+                        
+                        <div class="registered-students">
+                            <h4 class="students-title">شاگردان ثبت نام شده</h4>
+                            <div class="students-list" id="students-list-3">
+                                <!-- لیست دانشجویان از طریق جاوااسکریپت اضافه خواهد شد -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- مودال ثبت نام -->
+    <div class="modal" id="registration-modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h3 class="modal-title" id="modal-course-title">ثبت نام در دوره</h3>
+            
+            <form id="registration-form">
+                <input type="hidden" id="course-id" value="">
+                
+                <div class="form-group">
+                    <label for="student-name">نام و نام خانوادگی</label>
+                    <input type="text" id="student-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="student-email">آدرس ایمیل</label>
+                    <input type="email" id="student-email" required>
+                </div>
+                
+                <button type="submit" class="submit-btn">تأیید و ثبت نام</button>
+            </form>
+            
+            <div class="success-message" id="success-message">
+                ثبت نام شما با موفقیت انجام شد!
+            </div>
+        </div>
+    </div>
+
+    <section id="instructors" class="instructors-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>اساتید مجرب</h2>
+                <p>با بهترین اساتید و متخصصان کشور در زمینههای مختلف آموزشی</p>
+            </div>
+            
+            <div class="instructors-grid">
+                <div class="instructor-card">
+                    <div class="instructor-img">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="instructor-info">
+                        <h3>احمد رضا ستاری</h3>
+                        <span class="instructor-subject">مدیریت و ارتباطات</span>
+                        <p>مدرس برجسته دوره های مدیریت رسانه و ارتباطات با بیش از ۱۵ سال سابقه تدریس</p>
+                    </div>
+                </div>
+                
+                <div class="instructor-card">
+                    <div class="instructor-img">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="instructor-info">
+                        <h3>ملیحه حیاتی</h3>
+                        <span class="instructor-subject">روانشناسی</span>
+                        <p>متخصص روانشناسی اجتماعی و مدرس دوره های پیشرفته روانشناسی کاربردی</p>
+                    </div>
+                </div>
+                
+                <div class="instructor-card">
+                    <div class="instructor-img">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="instructor-info">
+                        <h3>علی حضرت</h3>
+                        <span class="instructor-subject">ژورنالیسم</span>
+                        <p> روزنامهنگار برجسته و مدرس اصول خبرنگاری حرفهای با تجربه بینالمللی</p>
+                    </div>
+                </div>
+                
+                <div class="instructor-card">
+                    <div class="instructor-img">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="instructor-info">
+                        <h3>نيلوفر ابراهیمی</h3>
+                        <span class="instructor-subject">صدا و بیان</span>
+                        <p>متخصص فن بیان و گویندگی با سابقه همکاری با شبکههای ملی و بینالمللی</p>
+                    </div>
+                </div>
+                
+                <div class="instructor-card">
+                    <div class="instructor-img">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="instructor-info">
+                        <h3>ریحان هاشمی</h3>
+                        <span class="instructor-subject">دکلمه و هنرهای کلامی</span>
+                        <p> artiste نامدار عرصه دکلمه و نمایش با بیش از ۲۰ سال تجربه اجرا و تدریس</p>
+                    </div>
+                </div>
+                
+                <div class="instructor-card">
+                    <div class="instructor-img">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="instructor-info">
+                        <h3>گلثوم حیدری</h3>
+                        <span class="instructor-subject">ارتباطات اجتماعی</span>
+                        <p>مدرس و مشاور ارتباطات بینفردی و توسعه مهارتهای اجتماعی</p>
+                    </div>
+                </div>
+                
+                <div class="instructor-card">
+                    <div class="instructor-img">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="instructor-info">
+                        <h3>مریم میرزایی</h3>
+                        <span class="instructor-subject">رسانه و خبرنگاری</span>
+                        <p>سردبیر سابق روزنامه معتبر و مدرس اصول ویراستاری و تولید محتوا</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="students" class="top-students">
+        <div class="container">
+            <div class="section-title">
+                <h2>شاگردان ممتاز</h2>
+                <p>برترین دانشآموزان و دانشجویان آکادمی نخبگان ستاری</p>
+            </div>
+            
+            <div class="students-grid">
+                <div class="student-card">
+                    <div class="student-rank">1</div>
+                    <div class="student-img">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="student-info">
+                        <h3>سارا محمدی</h3>
+                        <p>رشته خبرنگاری</p>
+                        <p>معدل: ۱۹.۸</p>
+                    </div>
+                </div>
+                
+                <div class="student-card">
+                    <div class="student-rank">2</div>
+                    <div class="student-img">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="student-info">
+                        <h3>امیرحسین رضایی</h3>
+                        <p>رشته ارتباطات</p>
+                        <p>معدل: ۱۹.۶</p>
+                    </div>
+                </div>
+                
+                <div class="student-card">
+                    <div class="student-rank">3</div>
+                    <div class="student-img">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="student-info">
+                        <h3>فاطمه احمدی</h3>
+                        <p>رشته روانشناسی</p>
+                        <p>معدل: ۱۹.۵</p>
+                    </div>
+                </div>
+                
+                <div class="student-card">
+                    <div class="student-rank">4</div>
+                    <div class="student-img">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="student-info">
+                        <h3>محمد جوادی</h3>
+                        <p>رشته ژورنالیسم</p>
+                        <p>معدل: ۱۹.۴</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="registration" class="registration-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>ثبت نام در دوره ها</h2>
+                <p>برای ثبت نام در دوره های آموزشی آکادمی نخبگان ستاری اقدام کنید</p>
+            </div>
+            
+            <div class="registration-box">
+                <h2>ثبت نام از طریق واتساپ</h2>
+                <p>برای ثبت نام در دوره های آموزشی آکادمی نخبگان ستاری، از طریق واتساپ با ما در ارتباط باشید. کارشناسان ما آماده پاسخگویی به سوالات و راهنمایی شما هستند.</p>
+                <a href="https://wa.me/93792371380" class="btn btn-whatsapp">
+                    <i class="fab fa-whatsapp"></i> ثبت نام از طریق واتساپ
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="dashboard" class="dashboard-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>داشبورد دانشجویی</h2>
+                <p>امکانات و خدمات ویژه برای دانشجویان آکادمی نخبگان ستاری</p>
+            </div>
+            
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="dashboard-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <h3>محتوای درسی</h3>
+                    <p>دسترسی به کلیه محتوای درسی، جزوات و منابع آموزشی</p>
+                    <a href="https://whatsapp.com/channel/0029VbBGXYdEquiMutgMHK0b" class="btn">ورود</a>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="dashboard-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <h3>تکالیف و پروژهها</h3>
+                    <p>ارسال تکالیف، پیگیری نمرات و دریافت بازخورد</p>
+                    <a href="https://whatsapp.com/channel/0029VbBGXYdEquiMutgMHK0b" class="btn">ورود</a>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="dashboard-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>پیشرفت تحصیلی</h3>
+                    <p>مشاهده نمودار پیشرفت و کارنامه تحصیلی</p>
+                    <a href="https://whatsapp.com/channel/0029VbBGXYdEquiMutgMHK0b" class="btn">ورود</a>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="dashboard-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3>برنامه زمانی</h3>
+                    <p>مشاهده برنامه کلاسها و رویدادهای آموزشی</p>
+                    <a href="https://whatsapp.com/channel/0029VbBGXYdEquiMutgMHK0b" class="btn">ورود</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="gold-accent"></div>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>درباره آکادمی</h3>
+                    <p>آکادمی نخبگان ستاری در کاپیسا افغانستان با هدف پرورش استعدادهای درخشان و تربیت متخصصان حرفهای در زمینههای رسانه, ارتباطات و هنرهای کلامی تأسیس شده است.</p>
+                    <div class="location-badge">
+                        <i class="fas fa-map-marker-alt"></i> کاپیسا, افغانستان
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>لینکهای سریع</h3>
+                    <ul>
+                        <li><a href="#">خانه</a></li>
+                        <li><a href="#courses">دوره ها</a></li>
+                        <li><a href="#online-courses">ظرفیت آنلاین</a></li>
+                        <li><a href="#instructors">اساتید</a></li>
+                        <li><a href="#students">شاگردان ممتاز</a></li>
+                        <li><a href="#registration">ثبت نام</a></li>
+                        <li><a href="#dashboard">داشبورد</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>تماس با ما</h3>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> کاپیسا, افغانستان</li>
+                        <li><i class="fas fa-phone"></i> 0792371380 </li>
+                        <li><i class="fab fa-whatsapp"></i> 0792371380 </li>
+                        <li><i class="fas fa-envelope"></i> info@setare-academy.af</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>کلیه حقوق مادی و معنوی این وبسایت متعلق به آکادمی نخبگان ستاری میباشد. © 1404 - کاپیسا, افغانستان</p>
+            </div>
+        </div>
+    </footer>pt>
+</body>
+</html>
